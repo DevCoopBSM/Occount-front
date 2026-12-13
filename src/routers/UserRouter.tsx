@@ -5,6 +5,7 @@ import AuthLayout from 'pages/User/AuthLayout';
 import UserMain from 'components/User/UserMain';
 import HowTo from 'components/User/HowTo';
 import Login from 'components/User/Login';
+import KioskLogin from 'components/User/KioskLogin';
 import PwChange from 'components/User/pwChange';
 import PwChangeEX from 'components/User/pwChangeEX';
 import Register from 'components/User/Register';
@@ -56,6 +57,14 @@ const UserRoutes: React.FC = () => {
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route
+          path="/kiosk-login"
+          element={
+            <PrivateRoute>
+              <KioskLogin />
+            </PrivateRoute>
+          }
+        />
       </Route>
     </Routes>
   );
