@@ -82,12 +82,27 @@ const createMockResponse = (config: InternalAxiosRequestConfig): AxiosResponse =
   } as AxiosResponse;
 };
 
-export const setAccessToken = (token: string): void => {
-  sessionStorage.setItem('accessToken', token);
+const ACCESS_TOKEN_KEY = 'accessToken';
+
+/**
+ * 액세스 토큰 저장. remember(로그인 유지)면 탭·브라우저를 닫아도 남도록 localStorage에,
+ * 아니면 탭이 닫힐 때 지워지는 sessionStorage에 저장한다. null이면 둘 다 지운다.
+ */
+export const setAccessToken = (token: string | null, remember = false): void => {
+  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
+  if (!token) return;
+  (remember ? localStorage : sessionStorage).setItem(ACCESS_TOKEN_KEY, token);
 };
 
 export const getAccessToken = (): string | null => {
-  return sessionStorage.getItem('accessToken');
+  return sessionStorage.getItem(ACCESS_TOKEN_KEY) ?? localStorage.getItem(ACCESS_TOKEN_KEY);
+};
+
+/** 로그아웃·인증 만료 시 세션 데이터와 "로그인 유지" 토큰을 함께 지운다. */
+export const clearAuthStorage = (): void => {
+  sessionStorage.clear();
+  localStorage.removeItem(ACCESS_TOKEN_KEY);
 };
 
 export const axiosInstance: AxiosInstanceWithSuspense = axios.create({
@@ -194,7 +209,7 @@ axiosInstance.interceptors.response.use(
       }
 
       try {
-        sessionStorage.clear();
+        clearAuthStorage();
         window.location.href = '/login';
       } catch (logoutError) {
         console.error('로그아웃 처리 중 오류 발생:', logoutError);

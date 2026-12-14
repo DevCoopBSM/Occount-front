@@ -182,3 +182,24 @@ export const Divider = styled.span`
   font-weight: 400;
   padding: clamp(4px, 0.42vw, 8px);
 `;
+
+export const KeepLoginLabel = styled.label`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  color: #111111;
+  font-family: 'Pretendard', sans-serif;
+  font-size: clamp(13px, 0.83vw, 16px);
+  font-weight: 400;
+  cursor: pointer;
+  user-select: none;
+`;
+
+export const KeepLoginCheckbox = styled.input`
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #41434c;
+  cursor: pointer;
+`;

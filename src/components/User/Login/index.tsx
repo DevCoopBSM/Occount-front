@@ -20,6 +20,7 @@ const Login: React.FC = () => {
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [keepLogin, setKeepLogin] = useState<boolean>(false);
   const [showToast, setShowToast] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>('');
   const [toastType, setToastType] = useState<'error' | 'info'>('error');
@@ -73,14 +74,14 @@ const Login: React.FC = () => {
     async (e: React.FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       try {
-        await unifiedLogin(email, password, navigate);
+        await unifiedLogin(email, password, navigate, false, keepLogin);
       } catch (error: any) {
         console.error('Login failed:', error);
         const errMsg = error.response?.data?.message || error.message || '로그인에 실패했습니다.';
         setErrorMessage(errMsg);
       }
     },
-    [email, password, unifiedLogin, navigate, setErrorMessage]
+    [email, password, keepLogin, unifiedLogin, navigate, setErrorMessage]
   );
 
   const handleKeyDown = useCallback(
@@ -137,6 +138,14 @@ const Login: React.FC = () => {
                   )}
                 </L.PasswordToggleButton>
               </L.PasswordContainer>
+              <L.KeepLoginLabel>
+                <L.KeepLoginCheckbox
+                  type="checkbox"
+                  checked={keepLogin}
+                  onChange={(e) => setKeepLogin(e.target.checked)}
+                />
+                로그인 유지
+              </L.KeepLoginLabel>
             </L.InputContainer>
             <L.LoginButton type="submit">로그인</L.LoginButton>
           </L.FormContainer>

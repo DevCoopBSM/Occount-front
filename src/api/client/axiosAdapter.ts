@@ -4,7 +4,7 @@ import axios, {
   AxiosRequestConfig,
   InternalAxiosRequestConfig,
 } from 'axios';
-import { getAccessToken } from 'utils/Axios';
+import { clearAuthStorage, getAccessToken } from 'utils/Axios';
 import { ApiClient, ApiRequestOptions, SetErrorFunction, SetLoadingFunction } from './types';
 
 const currentDomain = window.location.hostname;
@@ -98,7 +98,7 @@ axiosClient.interceptors.response.use(
       }
 
       try {
-        sessionStorage.clear();
+        clearAuthStorage();
         window.location.href = '/login';
       } catch (logoutError) {
         console.error('로그아웃 처리 중 오류 발생:', logoutError);
