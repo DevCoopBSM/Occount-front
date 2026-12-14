@@ -18,7 +18,10 @@ const PrivateRoute: React.FC<PrivateRouteProps> = ({ children }) => {
     return (
       <Navigate
         to="/login"
-        state={{ from: location.pathname, message: '로그인이 필요한 페이지입니다.' }}
+        state={{
+          from: `${location.pathname}${location.search}`,
+          message: '로그인이 필요한 페이지입니다.',
+        }}
         replace
       />
     );
