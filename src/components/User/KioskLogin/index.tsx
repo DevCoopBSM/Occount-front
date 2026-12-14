@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { apiClient } from 'api/client';
 import { useAuth } from 'contexts/authContext';
+import { clearAuthStorage } from 'utils/Axios';
 import * as K from './style';
 
 type ApproveState =
@@ -53,7 +54,7 @@ const KioskLogin: React.FC = () => {
     } catch (error) {
       if (isAxiosError(error) && error.response?.status === 401) {
         // 토큰 만료: 다시 로그인한 뒤 이 페이지(세션 쿼리 포함)로 돌아온다.
-        sessionStorage.clear();
+        clearAuthStorage();
         navigate('/login', {
           replace: true,
           state: {

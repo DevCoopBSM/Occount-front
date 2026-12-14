@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
 import { NavigateFunction } from 'react-router-dom';
 import axios from 'axios';
-import { axiosInstance, setAccessToken, getAccessToken } from 'utils/Axios';
+import { axiosInstance, setAccessToken, getAccessToken, clearAuthStorage } from 'utils/Axios';
 import { isDevMode } from 'utils/DevMode';
 
 interface User {
@@ -28,7 +28,8 @@ interface AuthContextType extends AuthState {
     email: string,
     password: string,
     navigate: NavigateFunction,
-    admin?: boolean
+    admin?: boolean,
+    remember?: boolean
   ) => Promise<User | void>;
   logout: (navigate: NavigateFunction) => Promise<void>;
   setErrorMessage: (msg: string) => void;
@@ -165,7 +166,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const unifiedLogin = useCallback(
-    async (email: string, password: string, navigate: NavigateFunction, admin = false) => {
+    async (
+      email: string,
+      password: string,
+      navigate: NavigateFunction,
+      admin = false,
+      remember = false
+    ) => {
       try {
         // 로그인 요청만을 위한 별도 axios 인스턴스 생성 (전역 인터셉터 우회)
         const loginAxios = createBypassAxios();
@@ -197,7 +204,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               throw new Error('권한이 없습니다.');
             }
 
-            setAccessToken(token);
+            setAccessToken(token, remember);
 
             const userInfo: User = {
               point: 0,
@@ -234,7 +241,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           throw new Error('권한이 없습니다.');
         }
 
-        setAccessToken(accessToken);
+        setAccessToken(accessToken, remember);
         dispatch({ type: actionTypes.LOGIN_SUCCESS, isAdmin });
         const userInfo: User = {
           point: userPoint,
@@ -291,8 +298,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error: any) {
       if (error.response?.status === 401) {
         dispatch({ type: actionTypes.LOGOUT });
-        setAccessToken(null);
-        sessionStorage.clear();
+        clearAuthStorage();
         window.location.href = '/login';
         return;
       }
@@ -303,8 +309,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = useCallback(async (navigate: NavigateFunction) => {
     try {
       dispatch({ type: actionTypes.LOGOUT });
-      setAccessToken(null);
-      sessionStorage.clear();
+      clearAuthStorage();
       navigate('/');
     } catch (error) {
       console.error('Error during logout:', error);
@@ -398,16 +403,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (msUntilExpiry <= 0) {
       dispatch({ type: actionTypes.LOGOUT });
-      setAccessToken(null);
-      sessionStorage.clear();
+      clearAuthStorage();
       window.location.href = '/login';
       return;
     }
 
     const timer = setTimeout(() => {
       dispatch({ type: actionTypes.LOGOUT });
-      setAccessToken(null);
-      sessionStorage.clear();
+      clearAuthStorage();
       window.location.href = '/login';
     }, msUntilExpiry);
 
