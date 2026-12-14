@@ -20,8 +20,10 @@ const resolveErrorMessage = (error: unknown): string => {
     return '유효하지 않은 QR입니다. 키오스크에 표시된 QR을 다시 찍어주세요.';
   }
   if (status === 409) {
-    return (data as { message?: string })?.message
-      ?? '만료되었거나 이미 사용된 QR입니다. 키오스크에 표시된 새 QR을 다시 찍어주세요.';
+    return (
+      (data as { message?: string })?.message ??
+      '만료되었거나 이미 사용된 QR입니다. 키오스크에 표시된 새 QR을 다시 찍어주세요.'
+    );
   }
   return '로그인 승인에 실패했습니다. 잠시 후 다시 시도해주세요.';
 };
@@ -81,8 +83,7 @@ const KioskLogin: React.FC = () => {
           <>
             <K.Title>이 키오스크에서 로그인할까요?</K.Title>
             <K.Description>
-              {user?.name ? <strong>{user.name}</strong> : '내 계정'}
-              {' '}으로 키오스크에 로그인합니다.
+              {user?.name ? <strong>{user.name}</strong> : '내 계정'} 으로 키오스크에 로그인합니다.
               <br />
               본인이 직접 키오스크 앞에 있을 때만 승인해주세요.
             </K.Description>
